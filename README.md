@@ -45,7 +45,9 @@ exam-important points, and 3 MCQs with explanations.
 - **Admin** — first registered user becomes admin, or set `ADMIN_EMAIL`.
   Stats, note publish/unpublish/delete, feedback queue.
 - **PWA** — installable, offline app shell, dark/light mode, mobile-first,
-  bottom nav, buttons 46–48px, tap targets ≥44px, line icons (no emoji).
+  bottom nav, buttons 46px, tap targets ≥44px, line icons (no emoji).
+- **Design** — one chalkboard-green primary on warm paper neutrals, flat
+  1px-border surfaces, no gradients/shadows/rainbow cards (see DESIGN.md).
 - **Language** — English / தமிழ் toggle, English by default. Labels,
   messages and help text are in English or proper Tamil script only.
 

@@ -2,7 +2,7 @@
 // Padippu Nanban by CodeQor — offline shell.
 // Cache-first for the app shell, so the app opens without internet.
 // API data is NEVER cached. Navigation falls back to the cached shell.
-const CACHE = 'padippu-nanban-v2';
+const CACHE = 'padippu-nanban-v3';
 const SHELL = ['/', '/index.html', '/app.js', '/styles.css', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

@@ -184,13 +184,13 @@ async function viewHome() {
         <p>${L('Real exam notes, daily coding practice, English speaking practice and a study plan — everything in one app, useful for everyone. You do not need to log in to read notes.', 'உண்மையான தேர்வுக் குறிப்புகள், தினசரி நிரலாக்கப் பயிற்சி, ஆங்கிலப் பேச்சுப் பயிற்சி மற்றும் படிப்புத் திட்டம் — அனைத்தும் ஒரே செயலியில், அனைவருக்கும் பயனுள்ளது. குறிப்புகளைப் படிக்க உள்நுழைவு தேவையில்லை.')}</p>
         <div class="btn-row">
           <a class="btn" href="#/notes">${icon('book')} ${L('Start reading notes', 'குறிப்புகளைப் படிக்கத் தொடங்கவும்')}</a>
-          <a class="btn btn-outline" style="color:#fff;border-color:#fff" href="#/register">${L('Free account', 'இலவசக் கணக்கு')}</a>
+          <a class="btn btn-outline" href="#/register">${L('Free account', 'இலவசக் கணக்கு')}</a>
         </div>
       </section>
       <div class="grid">
-        <a class="subject-card" href="#/notes"><div class="subject-head"><span class="subject-icon" style="background:#4f46e5">${icon('book')}</span><div><h3>${L('Real Notes Library', 'உண்மையான குறிப்புகள் நூலகம்')}</h3><p class="muted small">${L('Computer Science, aptitude, English and communication — exam-ready notes, quizzes and flashcards.', 'கணினி அறிவியல், திறனாய்வு, ஆங்கிலம் மற்றும் தகவல் தொடர்பு — தேர்வுக்குத் தயாரான குறிப்புகள், வினாடி வினாக்கள் மற்றும் நினைவு அட்டைகள்.')}</p></div></div></a>
-        <a class="subject-card" href="#/coding"><div class="subject-head"><span class="subject-icon" style="background:#0891b2">${icon('code')}</span><div><h3>${L('Daily Coding', 'தினசரி நிரலாக்கம்')}</h3><p class="muted small">${d.dailyProblem ? `${L('Today:', 'இன்று:')} ${esc(d.dailyProblem.title)} (${esc(d.dailyProblem.language)})` : L('HTML, JavaScript, Python, Java and SQL practice.', 'HTML, JavaScript, Python, Java மற்றும் SQL பயிற்சி.')}</p></div></div></a>
-        <a class="subject-card" href="#/english"><div class="subject-head"><span class="subject-icon" style="background:#be185d">${icon('mic')}</span><div><h3>${L('English Practice', 'ஆங்கிலப் பயிற்சி')}</h3><p class="muted small">${L('Daily sentences, words and interview practice to speak English from Tamil.', 'தமிழிலிருந்து ஆங்கிலம் பேச தினசரி வாக்கியங்கள், சொற்கள் மற்றும் நேர்காணல் பயிற்சி.')}</p></div></div></a>
+        <a class="subject-card" href="#/notes"><div class="subject-head"><span class="subject-icon">${icon('book')}</span><div><h3>${L('Real Notes Library', 'உண்மையான குறிப்புகள் நூலகம்')}</h3><p class="muted small">${L('Computer Science, aptitude, English and communication — exam-ready notes, quizzes and flashcards.', 'கணினி அறிவியல், திறனாய்வு, ஆங்கிலம் மற்றும் தகவல் தொடர்பு — தேர்வுக்குத் தயாரான குறிப்புகள், வினாடி வினாக்கள் மற்றும் நினைவு அட்டைகள்.')}</p></div></div></a>
+        <a class="subject-card" href="#/coding"><div class="subject-head"><span class="subject-icon">${icon('code')}</span><div><h3>${L('Daily Coding', 'தினசரி நிரலாக்கம்')}</h3><p class="muted small">${d.dailyProblem ? `${L('Today:', 'இன்று:')} ${esc(d.dailyProblem.title)} (${esc(d.dailyProblem.language)})` : L('HTML, JavaScript, Python, Java and SQL practice.', 'HTML, JavaScript, Python, Java மற்றும் SQL பயிற்சி.')}</p></div></div></a>
+        <a class="subject-card" href="#/english"><div class="subject-head"><span class="subject-icon">${icon('mic')}</span><div><h3>${L('English Practice', 'ஆங்கிலப் பயிற்சி')}</h3><p class="muted small">${L('Daily sentences, words and interview practice to speak English from Tamil.', 'தமிழிலிருந்து ஆங்கிலம் பேச தினசரி வாக்கியங்கள், சொற்கள் மற்றும் நேர்காணல் பயிற்சி.')}</p></div></div></a>
       </div>
       ${dailyCards(d)}`;
     return;
@@ -276,7 +276,7 @@ async function viewNotes() {
       ${subjects.map((s) => `
         <a class="subject-card" href="#/subject/${esc(s.slug)}">
           <div class="subject-head">
-            <span class="subject-icon" style="background:${esc(s.color)}">${icon(s.icon)}</span>
+            <span class="subject-icon">${icon(s.icon)}</span>
             <div><h3>${esc(s.name)}</h3><p class="muted small">${esc(s.description)}</p></div>
           </div>
           <p class="small muted" style="margin-top:10px">${s.topicCount} ${L('topics', 'தலைப்புகள்')}${state.user ? ` · ${s.completedCount} ${L('completed', 'முடித்தவை')}` : ''}</p>

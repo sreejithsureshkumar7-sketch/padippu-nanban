@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0 — 2026-12-23
+- UI/UX redesign: removed the AI-template look (indigo-to-violet gradient
+  hero, rainbow subject tiles, soft shadows, purple-tinted greys).
+- One primary colour — chalkboard green #1B5E4B — on warm paper neutrals;
+  flat surfaces, 1px borders, 8px radius, semantic colour only for
+  success/warning/danger. Subject tiles are uniform tint + line icon.
+- Note reader: 17px/1.7, 780px centred article, hairline section rules.
+- Dark mode is neutral charcoal with a lightened green primary.
+- No feature, content, API or schema change: 14 subjects, 70 notes,
+  35 coding problems, 71 words, 54 sentences, English / தமிழ் only.
+- Added test/design.test.js guarding the design system.
+
 ## 1.1.0 — 2026-12-23
 - Language change: Romanized Tamil removed everywhere. The app now uses
   **English and Tamil (தமிழ், proper Tamil script) only**.
