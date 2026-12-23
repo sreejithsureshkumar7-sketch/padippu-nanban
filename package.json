@@ -1,0 +1,20 @@
+{
+  "name": "padippu-nanban-codeqor",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Padippu Nanban by CodeQor \u2014 real exam notes, study plan + focus timer, skill roadmaps, daily coding practice and Tamil-to-English speaking practice for every student. SQLite local, cloud Postgres (Neon) when DATABASE_URL is set.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/api.test.js test/postgres.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Padippu Nanban by CodeQor — Real Notes, Coding Practice, English</title>
+<meta name="description" content="Padippu Nanban by CodeQor: real exam notes for every student, study plan and focus timer, skill roadmaps, daily coding practice and Tamil-to-English speaking practice. No login needed to read notes.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/home" aria-label="Padippu Nanban">
+    <span class="brand-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </span>
+    <span class="brand-text">Padippu Nanban<small>by CodeQor</small></span>
+  </a>
+  <nav class="topnav" aria-label="Main" data-en-aria="Main" data-ta-aria="முதன்மை">
+    <a href="#/home" data-nav="home" data-en="Home" data-ta="முகப்பு">Home</a>
+    <a href="#/notes" data-nav="notes" data-en="Notes" data-ta="குறிப்புகள்">Notes</a>
+    <a href="#/plan" data-nav="plan" data-en="Plan" data-ta="திட்டம்">Plan</a>
+    <a href="#/skills" data-nav="skills" data-en="Skills" data-ta="திறன்கள்">Skills</a>
+    <a href="#/coding" data-nav="coding" data-en="Coding" data-ta="நிரலாக்கம்">Coding</a>
+    <a href="#/english" data-nav="english" data-en="English" data-ta="ஆங்கிலம்">English</a>
+    <a href="#/progress" data-nav="progress" data-en="Progress" data-ta="முன்னேற்றம்">Progress</a>
+  </nav>
+  <div class="top-actions">
+    <button id="langBtn" class="lang-btn" type="button" aria-label="Switch to Tamil">தமிழ்</button>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Dark / light mode"></button>
+    <a id="authBtn" class="btn btn-primary btn-small" href="#/login">Log in</a>
+  </div>
+</header>
+<div id="offlineBar" class="offline-bar" hidden>You are offline — the app shell will open, but new data will not load. Refresh when the connection returns.</div>
+<main id="app" class="app" tabindex="-1">
+  <div class="loading"><div class="spinner" aria-hidden="true"></div><p id="loadingText">Padippu Nanban is loading… please wait a moment the first time (the free server may be waking up).</p></div>
+</main>
+<footer class="footer">
+  <p id="footerNote"><strong>Padippu Nanban by CodeQor</strong> — real notes, daily practice, useful for everyone.</p>
+  <p class="footer-links">
+    <a href="#/about" data-en="About" data-ta="பற்றி">About</a> · <a href="#/privacy" data-en="Privacy" data-ta="தனியுரிமை">Privacy</a> · <a href="#/terms" data-en="Terms" data-ta="விதிமுறைகள்">Terms</a> · <a href="#/feedback" data-en="Feedback" data-ta="கருத்து">Feedback</a>
+  </p>
+</footer>
+<nav class="bottomnav" aria-label="Mobile" data-en-aria="Mobile" data-ta-aria="கைபேசி">
+  <a href="#/home" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span data-en="Home" data-ta="முகப்பு">Home</span></a>
+  <a href="#/notes" data-nav="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span data-en="Notes" data-ta="குறிப்புகள்">Notes</span></a>
+  <a href="#/coding" data-nav="coding"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span data-en="Coding" data-ta="நிரலாக்கம்">Coding</span></a>
+  <a href="#/english" data-nav="english"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span data-en="English" data-ta="ஆங்கிலம்">English</span></a>
+  <a href="#/more" data-nav="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span data-en="More" data-ta="மேலும்">More</span></a>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/app.js" defer></script>
+</body>
+</html>

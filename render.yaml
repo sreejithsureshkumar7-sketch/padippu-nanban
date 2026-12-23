@@ -1,0 +1,29 @@
+# Padippu Nanban by CodeQor — Render Blueprint, cloud-database free route.
+# NOT deployed. Owner Sreejith approval required; he deploys himself on his
+# own system (same route as OfferCheck/SevaiReady/Uyir Nanban: Render + Neon).
+# Database lives in Neon Postgres, NOT on Render filesystem, so accounts,
+# progress, own notes and admin notes survive free sleep/restart/redeploy.
+# Use a NEW Neon project for Padippu Nanban — do not reuse other apps' DB.
+# Secrets are entered only in the Render dashboard — never chat/GitHub.
+services:
+  - type: web
+    name: padippu-nanban-codeqor
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_DAYS
+        value: "30"
+      # Set these yourself in the Render dashboard — never in chat or GitHub.
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
