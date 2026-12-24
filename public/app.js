@@ -158,7 +158,7 @@ window.addEventListener('online', updateOffline);
 window.addEventListener('offline', updateOffline);
 updateOffline();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => { /* offline shell optional */ });
+  navigator.serviceWorker.register('sw.js').catch(() => { /* offline shell optional */ });
 }
 function speak(text) {
   if (!('speechSynthesis' in window)) { toast(L('This browser has no voice. Read the text aloud and practise.', 'இந்த உலாவியில் குரல் வசதி இல்லை. உரையைச் சத்தமாகப் படித்துப் பயிற்சி செய்யவும்.')); return; }
