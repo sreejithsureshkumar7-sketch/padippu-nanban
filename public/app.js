@@ -84,10 +84,15 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
 }
+// On GitHub Pages there is no backend, so read public data from the live
+// Render server. Login/saving still needs the Render site (session cookie
+// is SameSite=Lax and write requests are same-origin only by design).
+const API_BASE = location.hostname.endsWith('.github.io')
+  ? 'https://padippu-nanban-codeqor.onrender.com' : '';
 async function api(path, options = {}) {
   let res;
   try {
-    res = await fetch(path, {
+    res = await fetch(API_BASE + path, {
       method: options.method || 'GET',
       headers: {
         'X-Lang': LANG,

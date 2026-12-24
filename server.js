@@ -222,6 +222,16 @@ async function createServer(options = {}) {
 
   const server = http.createServer(async (req, res) => {
     setSecurityHeaders(res);
+    // GitHub Pages copy may read public (GET) data cross-origin. Writes and
+    // login stay same-origin only (origin check + SameSite=Lax cookie below).
+    if (req.headers.origin === 'https://sreejithsureshkumar7-sketch.github.io'
+        && (req.method === 'GET' || req.method === 'OPTIONS')) {
+      res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'X-Lang, Content-Type');
+      res.setHeader('Vary', 'Origin');
+      if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    }
     try {
       const url = new URL(req.url, 'http://localhost');
       const pathname = url.pathname;
