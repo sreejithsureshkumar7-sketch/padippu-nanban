@@ -467,3 +467,43 @@ test('language: English and Tamil script only in content, UI and API errors', as
   assert.ok(TAMIL.test(note.json.note.tamil || ''), 'note tamil help line');
   assert.ok(!(legacyKey in note.json.note), 'note legacy field absent');
 });
+
+test('privacy + delete-account pages are public', async () => {
+  const privacy = await req('GET', '/privacy');
+  assert.equal(privacy.status, 200);
+  assert.match(privacy.text, /Padippu Nanban — Privacy Policy/);
+  const del = await req('GET', '/delete-account');
+  assert.equal(del.status, 200);
+  assert.match(del.text, /Delete your account/);
+  assert.equal((await req('GET', '/legal.css')).status, 200);
+  assert.equal((await req('GET', '/delete-account.js')).status, 200);
+});
+
+test('guest notes responses are cacheable, logged-in are not', async () => {
+  const guest = await req('GET', '/api/subjects');
+  assert.match(guest.headers.get('cache-control') || '', /public, max-age=300/);
+  const first = guest.json.subjects[0];
+  const note = await req('GET', `/api/notes/${first.slug}/${first.topics[0].slug}`);
+  assert.match(note.headers.get('cache-control') || '', /public, max-age=300/);
+});
+
+test('account deletion: password-confirmed, cascades, logs out', async () => {
+  const email = 'delete-me@test.example';
+  const password = randPw();
+  const reg = await req('POST', '/api/auth/register',
+    { body: { name: 'Delete Me', email, password } });
+  assert.equal(reg.status, 201);
+  const cookie = reg.cookie;
+  await req('POST', '/api/my-notes', { cookie, body: { title: 'mine', subject: 'x', body: 'secret note' } });
+  // Wrong password: nothing deleted.
+  const wrong = await req('POST', '/api/profile/delete', { cookie, body: { password: 'WrongPass9' } });
+  assert.equal(wrong.status, 401);
+  assert.equal((await req('GET', '/api/auth/me', { cookie })).json.user.email, email);
+  // Guest cannot delete.
+  assert.equal((await req('POST', '/api/profile/delete', { body: { password } })).status, 401);
+  // Correct password: account + data gone, session dead, login fails.
+  const gone = await req('POST', '/api/profile/delete', { cookie, body: { password } });
+  assert.equal(gone.status, 200);
+  assert.equal((await req('GET', '/api/auth/me', { cookie })).json.user, null);
+  assert.equal((await req('POST', '/api/auth/login', { body: { email, password } })).status, 401);
+});

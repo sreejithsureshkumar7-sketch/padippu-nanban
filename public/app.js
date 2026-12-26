@@ -31,8 +31,8 @@ function applyStaticLang() {
     '<strong>Padippu Nanban by CodeQor</strong> — உண்மையான குறிப்புகள், தினசரி பயிற்சி, அனைவருக்கும் பயனுள்ளது.');
   const loadingText = document.getElementById('loadingText');
   if (loadingText) loadingText.textContent = L(
-    'Padippu Nanban is loading… please wait a moment the first time (the free server may be waking up).',
-    'Padippu Nanban ஏற்றப்படுகிறது… முதல் முறை சிறிது காத்திருக்கவும் (இலவச சேவையகம் விழித்தெழலாம்).');
+    'Padippu Nanban is loading… server wake aagudhu, konjam wait pannunga (first time 30-60 seconds aagalam).',
+    'Padippu Nanban ஏற்றப்படுகிறது… சேவையகம் விழித்தெழுகிறது, சிறிது காத்திருக்கவும் (முதல் முறை 30-60 வினாடிகள் ஆகலாம்).');
 }
 
 function esc(v) {
@@ -89,8 +89,13 @@ function toast(msg) {
 // is SameSite=Lax and write requests are same-origin only by design).
 const API_BASE = location.hostname.endsWith('.github.io')
   ? 'https://padippu-nanban-codeqor.onrender.com' : '';
+let serverAwake = false;
 async function api(path, options = {}) {
   let res;
+  // Free server sleeps when idle: a slow first request says so clearly.
+  const wakeTimer = serverAwake ? null : setTimeout(() => toast(L(
+    'Server wake aagudhu — konjam wait pannunga. First time 30-60 seconds aagalam.',
+    'சேவையகம் விழித்தெழுகிறது — சிறிது காத்திருக்கவும். முதல் முறை 30-60 வினாடிகள் ஆகலாம்.')), 4000);
   try {
     res = await fetch(API_BASE + path, {
       method: options.method || 'GET',
@@ -101,15 +106,21 @@ async function api(path, options = {}) {
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
+    if (wakeTimer) clearTimeout(wakeTimer);
     throw new Error(L('No internet connection. Check your connection and try again.', 'இணைய இணைப்பு இல்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'));
   }
+  if (wakeTimer) clearTimeout(wakeTimer);
+  serverAwake = true;
   let data = {};
   try { data = await res.json(); } catch { /* non-json */ }
   if (!res.ok) throw new Error(data.error || L('Something went wrong. Please try again.', 'ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.'));
   return data;
 }
 function loading(msg) {
-  $app.innerHTML = `<div class="loading"><div class="spinner"></div><p>${esc(msg || L('Loading…', 'ஏற்றப்படுகிறது…'))}</p></div>`;
+  $app.innerHTML = `<div class="loading"><div class="spinner"></div><p>${esc(msg || L('Loading…', 'ஏற்றப்படுகிறது…'))}</p>
+    ${serverAwake ? '' : `<p class="muted small">${L(
+      'First time server wake aagudhu — 30-60 seconds aagalam, konjam wait pannunga.',
+      'முதல் முறை சேவையகம் விழித்தெழுகிறது — 30-60 வினாடிகள் ஆகலாம், சிறிது காத்திருக்கவும்.')}</p>`}</div>`;
 }
 function errorView(err, retryHash) {
   $app.innerHTML = `<div class="card"><h1>${L('Oops', 'அடடா')}</h1><div class="error-box">${esc(err.message)}</div>
@@ -256,10 +267,38 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------------- Notes library ---------------- */
+const NOTES_CACHE_KEY = 'pn-subjects-cache-v1';
+function readNotesCache() {
+  try {
+    const raw = localStorage.getItem(NOTES_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.subjects)) return null;
+    return parsed;
+  } catch { return null; }
+}
 async function getSubjects() {
-  const d = await api('/api/subjects');
-  state.subjects = d.subjects;
-  return d.subjects;
+  // Logged-in subjects carry personal progress: always fresh.
+  if (state.user) {
+    const d = await api('/api/subjects');
+    state.subjects = d.subjects;
+    return d.subjects;
+  }
+  const cached = readNotesCache();
+  const fresh = api('/api/subjects').then((d) => {
+    try {
+      localStorage.setItem(NOTES_CACHE_KEY,
+        JSON.stringify({ at: Date.now(), subjects: d.subjects }));
+    } catch { /* storage full: cache is optional */ }
+    if (!state.user) state.subjects = d.subjects;
+    return d.subjects;
+  });
+  if (cached && Date.now() - cached.at < 24 * 3600 * 1000) {
+    state.subjects = cached.subjects;
+    fresh.catch(() => {}); // background refresh; stale copy already shown
+    return cached.subjects;
+  }
+  return fresh;
 }
 async function viewNotes() {
   setActiveNav('notes'); loading(L('Loading notes…', 'குறிப்புகள் ஏற்றப்படுகிறது…'));
@@ -328,7 +367,32 @@ async function viewSubject(slug) {
 }
 async function viewNote(subjectSlug, topicSlug) {
   setActiveNav('notes'); loading(L('Loading note…', 'குறிப்பு ஏற்றப்படுகிறது…'));
-  const d = await api(`/api/notes/${encodeURIComponent(subjectSlug)}/${encodeURIComponent(topicSlug)}`);
+  const noteCacheKey = `pn-note-v1:${subjectSlug}/${topicSlug}`;
+  let d = null;
+  if (!state.user) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(noteCacheKey) || 'null');
+      if (cached && cached.note && Date.now() - cached.at < 24 * 3600 * 1000) {
+        d = { subject: cached.subject, note: cached.note, progress: null };
+        api(`/api/notes/${encodeURIComponent(subjectSlug)}/${encodeURIComponent(topicSlug)}`)
+          .then((fresh) => {
+            try {
+              localStorage.setItem(noteCacheKey, JSON.stringify(
+                { at: Date.now(), subject: fresh.subject, note: fresh.note }));
+            } catch { /* optional */ }
+          }).catch(() => {});
+      }
+    } catch { d = null; }
+  }
+  if (!d) {
+    d = await api(`/api/notes/${encodeURIComponent(subjectSlug)}/${encodeURIComponent(topicSlug)}`);
+    if (!state.user) {
+      try {
+        localStorage.setItem(noteCacheKey, JSON.stringify(
+          { at: Date.now(), subject: d.subject, note: d.note }));
+      } catch { /* optional */ }
+    }
+  }
   const n = d.note; const p = d.progress || {};
   $app.innerHTML = `
     <p><a href="#/subject/${esc(d.subject.slug)}">← ${esc(d.subject.name)}</a></p>
@@ -1281,7 +1345,16 @@ async function viewProfile() {
       <a class="menu-link" href="#/feedback">${icon('message')} ${L('Feedback / note request', 'கருத்து / குறிப்பு கோரிக்கை')}</a>
       ${u.role === 'admin' ? `<a class="menu-link" href="#/admin">${icon('settings')} ${L('Admin — publish notes, feedback', 'நிர்வாகி — குறிப்புகளை வெளியிடவும், கருத்து')}</a>` : ''}
     </div>
-    <button class="btn btn-ghost btn-block" id="logoutBtn">${L('Log out', 'வெளியேறவும்')}</button>`;
+    <button class="btn btn-ghost btn-block" id="logoutBtn">${L('Log out', 'வெளியேறவும்')}</button>
+    <div class="card">
+      <h3>${L('Delete account', 'கணக்கை நீக்கவும்')}</h3>
+      <p class="muted small">${L(
+        'Permanently deletes your account, progress/XP, own notes, tasks and exams from the server. This cannot be undone.',
+        'உங்கள் கணக்கு, முன்னேற்றம்/XP, சொந்தக் குறிப்புகள், பணிகள் மற்றும் தேர்வுகள் சேவையகத்திலிருந்து நிரந்தரமாக நீக்கப்படும். இதை மீட்க முடியாது.')}</p>
+      <label for="deletePassword">${L('Enter your password to confirm', 'உறுதிப்படுத்த கடவுச்சொல்லை உள்ளிடவும்')}</label>
+      <input id="deletePassword" type="password" autocomplete="current-password" maxlength="128">
+      <button class="btn btn-block" id="deleteAccountBtn" type="button" style="margin-top:14px;background:#b3261e">${L('Delete my account permanently', 'என் கணக்கை நிரந்தரமாக நீக்கவும்')}</button>
+    </div>`;
   document.getElementById('profileForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -1293,6 +1366,17 @@ async function viewProfile() {
       } });
       state.user = d.user; refreshAuthBtn(); toast(L('Profile saved.', 'சுயவிவரம் சேமிக்கப்பட்டது.'));
     } catch (err) { toast(err.message); }
+  });
+  document.getElementById('deleteAccountBtn').addEventListener('click', async (e) => {
+    const password = document.getElementById('deletePassword').value;
+    if (!password) { toast(L('Enter your password to delete your account.', 'கணக்கை நீக்க கடவுச்சொல்லை உள்ளிடவும்.')); return; }
+    e.currentTarget.disabled = true;
+    try {
+      await api('/api/profile/delete', { method: 'POST', body: { password } });
+      state.user = null; state.subjects = null; refreshAuthBtn();
+      toast(L('Your account and its server data have been deleted.', 'உங்கள் கணக்கும் அதன் சேவையகத் தரவும் நீக்கப்பட்டுவிட்டன.'));
+      location.hash = '#/home';
+    } catch (err) { toast(err.message); e.currentTarget.disabled = false; }
   });
   document.getElementById('logoutBtn').addEventListener('click', async () => {
     try { await api('/api/auth/logout', { method: 'POST', body: {} }); } catch { /* still clear locally */ }

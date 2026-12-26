@@ -20,6 +20,13 @@ const STATIC_FILES = {
   '/manifest.webmanifest': { file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' },
   '/sw.js': { file: 'sw.js', type: 'text/javascript; charset=utf-8' },
   '/icon.svg': { file: 'icon.svg', type: 'image/svg+xml' },
+  // Clean public legal routes (Play privacy + account-deletion URLs).
+  '/privacy': { file: 'privacy.html', type: 'text/html; charset=utf-8' },
+  '/privacy.html': { file: 'privacy.html', type: 'text/html; charset=utf-8' },
+  '/delete-account': { file: 'delete-account.html', type: 'text/html; charset=utf-8' },
+  '/delete-account.html': { file: 'delete-account.html', type: 'text/html; charset=utf-8' },
+  '/delete-account.js': { file: 'delete-account.js', type: 'text/javascript; charset=utf-8' },
+  '/legal.css': { file: 'legal.css', type: 'text/css; charset=utf-8' },
 };
 const MAX_BODY = 128 * 1024;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -138,7 +145,19 @@ function slugify(s) {
 }
 
 // Merge seed subjects with admin-published notes (any course, no code change).
+// Cached in memory for 5 minutes: the notes library is read by every
+// student but changes rarely, so this keeps load off the free DB.
+// Admin note create/update/delete clears the cache at once.
+const subjectsCacheByDb = new WeakMap();
+function clearSubjectsCache(db) { if (db) subjectsCacheByDb.delete(db); }
 async function mergedSubjects(db) {
+  const hit = subjectsCacheByDb.get(db);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.subjects;
+  const merged = await buildMergedSubjects(db);
+  subjectsCacheByDb.set(db, { at: Date.now(), subjects: merged });
+  return merged;
+}
+async function buildMergedSubjects(db) {
   const subjects = SEED.subjects.map((s) => ({
     slug: s.slug, name: s.name, icon: s.icon || 'book', color: s.color || '#4f46e5',
     description: s.description || '',
@@ -324,6 +343,26 @@ async function createServer(options = {}) {
         return sendJson(res, 200, { user: updated });
       }
 
+      // Password-confirmed self-serve deletion (in-app + /delete-account).
+      if (method === 'POST' && pathname === '/api/profile/delete') {
+        requireUser(req, user);
+        if (rateLimited(req, 'auth', limits.auth)) throw httpError(429, msg(req, 'Too many attempts. Please wait 1 minute.', 'மிக அதிக முயற்சிகள். 1 நிமிடம் காத்திருக்கவும்.'));
+        if (typeof body.password !== 'string' || !body.password) {
+          bad(msg(req, 'Enter your password to delete your account.', 'கணக்கை நீக்க உங்கள் கடவுச்சொல்லை உள்ளிடவும்.'));
+        }
+        const row = await db.getUserByEmail(user.email);
+        if (!row || !auth.verifyPassword(body.password, row.password_hash)) {
+          throw httpError(401, msg(req, 'Password is not correct. Your account was not deleted.', 'கடவுச்சொல் சரியில்லை. உங்கள் கணக்கு நீக்கப்படவில்லை.'));
+        }
+        if (!(await db.deleteUserAccount(user.id, user.email))) {
+          throw httpError(404, msg(req, 'Account not found.', 'கணக்கு கிடைக்கவில்லை.'));
+        }
+        return sendJson(res, 200, {
+          ok: true,
+          message: msg(req, 'Your account and its server data have been deleted.', 'உங்கள் கணக்கும் அதன் சேவையகத் தரவும் நீக்கப்பட்டுவிட்டன.'),
+        }, { 'Set-Cookie': auth.clearSessionCookie(cookieSecure) });
+      }
+
       // ----- notes library (guest read) -----
       if (method === 'GET' && pathname === '/api/subjects') {
         const subjects = await mergedSubjects(db);
@@ -341,7 +380,7 @@ async function createServer(options = {}) {
               bestScore: progMap.get(`${s.slug}/${t.slug}`)?.best_score ?? null,
             })),
           })),
-        });
+        }, user ? {} : { 'Cache-Control': 'public, max-age=300' });
       }
       if (method === 'GET' && pathname === '/api/notes/search') {
         const qText = (url.searchParams.get('q') || '').trim().toLowerCase().slice(0, 80);
@@ -374,7 +413,7 @@ async function createServer(options = {}) {
         return sendJson(res, 200, {
           subject: { slug: found.subject.slug, name: found.subject.name, color: found.subject.color },
           note: found.topic, progress,
-        });
+        }, user ? {} : { 'Cache-Control': 'public, max-age=300' });
       }
       if (method === 'POST' && seg[1] === 'notes' && seg[2] && seg[3] && seg[4] === 'progress') {
         requireUser(req, user); writeLimit(req);
@@ -790,6 +829,7 @@ async function createServer(options = {}) {
           }) : [],
           published: body.published === true,
         });
+        clearSubjectsCache(db);
         return sendJson(res, 201, { note });
       }
       if (seg[1] === 'admin' && seg[2] === 'notes' && seg[3] && method === 'PATCH') {
@@ -806,11 +846,13 @@ async function createServer(options = {}) {
           published: typeof body.published === 'boolean' ? body.published : undefined,
         });
         if (!note) throw httpError(404, msg(req, 'Note not found.', 'குறிப்பு கிடைக்கவில்லை.'));
+        clearSubjectsCache(db);
         return sendJson(res, 200, { note });
       }
       if (seg[1] === 'admin' && seg[2] === 'notes' && seg[3] && method === 'DELETE') {
         requireAdmin(req, user);
         if (!(await db.deleteAdminNote(seg[3]))) throw httpError(404, msg(req, 'Note not found.', 'குறிப்பு கிடைக்கவில்லை.'));
+        clearSubjectsCache(db);
         return sendJson(res, 200, { ok: true });
       }
       if (method === 'GET' && pathname === '/api/admin/feedback') {
